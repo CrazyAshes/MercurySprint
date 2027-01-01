@@ -7,8 +7,100 @@
   <meta name="description" content="Explore Mercury Racing, a student team competing in the National STEM League. Orbit an original RC touring concept, then see how the team prepares for a 15-metre drag race.">
   <meta name="theme-color" content="#0b0c0f">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="src/anchor.js"></script>
+  <style>
+/* Critical launch screen stays independent of the site stylesheet and WebGL. */
+#launch,.booting .sprite{display:none}
+html.booting body{margin:0}
+/* The independent reading layout is reserved for a missing site stylesheet. */
+#script-failure a{display:inline-block;max-width:100%;line-height:2;text-decoration:underline;text-underline-offset:3px}
+.reader body{margin:0 auto;padding:0 clamp(18px,5vw,70px) 48px;max-width:790px;
+  color:#eceff2;background:#0d1014;font:17px/1.54 "Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
+.reader :is(.sprite,.js,.icon,.sr:not(h1 .sr),.strip,.full-label,.offline-sketch,.track,button,canvas,input,h1 svg){display:none!important}
+.reader [hidden]{display:none!important}
+.reader img,.reader video{display:block;width:100%;height:auto;background:#151921;border-radius:6px}
+.reader svg{max-width:100%;height:auto}
+.reader .brand,.reader .sign-off{display:flex;gap:10px;align-items:center;text-decoration:none;font-weight:700;font-size:20px;padding:18px 0}
+.reader .brand small{margin-left:.25em}
+.reader .brand svg,.reader .sign-off svg{width:56px;height:30px;fill:#ff5723}
+.reader a{color:#fff;text-decoration-color:#ff6332;text-underline-offset:4px}
+.reader nav,.reader .season-index{display:flex;flex-wrap:wrap;gap:8px 20px}
+.reader .skip{display:inline-block;padding-top:16px;font-size:14px}
+.reader .eyebrow,.reader .static-note{color:#ff906d}
+.reader section,.reader footer{margin-top:1.75rem;border-top:1px solid #42484e;padding-top:1.3rem}
+.reader :is(figure,.tile,summary){display:block;margin:18px 0}
+.reader summary{cursor:pointer;text-decoration:underline}
+.reader :is(h1,h2,h3){line-height:1.12;letter-spacing:-.035em}
+.reader .tile small{display:block;color:#aeb6bf}
+.reader table{width:100%;table-layout:fixed;font-size:90%}
+.reader :is(td,th){padding:5px;text-align:left;vertical-align:top}
+html.booting,html.booting body{overflow:hidden!important;background:#080a0d;color-scheme:dark;overscroll-behavior:none}
+.booting body>:not(#launch):not(.sprite){visibility:hidden!important;pointer-events:none!important}
+.booting #launch{
+  --fraction:0%;--accent:#ff5827;
+  display:block;position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;isolation:isolate;
+  color:#f7f7f6;background:radial-gradient(ellipse at 50% 37%,#191d23 0%,#0d1014 45%,#07090c 86%);
+  font:400 16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;z-index:1000;text-align:left;outline:0
+}
+#launch [hidden]{display:none!important}
+#launch *{box-sizing:border-box}
+#launch p,#launch h2{margin:0}
+.launch-frame{position:relative;width:min(100% - 2*clamp(20px,5vw,86px),1640px);min-height:100%;margin:auto;display:grid;grid-template-rows:auto 1fr;align-items:center;padding:clamp(22px,5vh,64px) 0}
+.launch-head,.launch-row,.launch-detail,.launch-actions{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#launch .brand{display:flex;align-items:center;gap:8px;font:italic 1000 clamp(13px,1.3vw,17px)/.94 "Arial Black","Helvetica Neue",Helvetica,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
+#launch .brand svg{width:2.95em;height:1.45em;fill:var(--accent)}
+#launch .brand small{display:block;font:italic 750 .54em/1 "Helvetica Neue",Helvetica,sans-serif;text-align:right;letter-spacing:.42em;padding-top:.37em}
+.start-lockup{width:clamp(72px,10vw,152px);height:auto;aspect-ratio:766/104;fill:#f0f1f3}
+.launch-deck{width:min(100%,870px,max(650px,103vh));margin:auto;min-width:0;padding:2.5vh 0}
+.trace{position:relative;width:100%;margin:0 auto clamp(28px,6vh,88px);color:#677282;aspect-ratio:924/262;contain:paint}
+.trace svg{display:block;width:100%;height:100%;stroke-width:1.5}
+.trace .developed{--trace-accent:#ff5c29;position:absolute;inset:0;color:#eff3f6;clip-path:inset(0 calc(100% - var(--fraction)) 0 0)}
+.launch-row{align-items:flex-end}
+.start-tag{display:flex;align-items:center;gap:.8em;text-transform:uppercase;font-size:clamp(10px,.86vw,13px);line-height:1.3;letter-spacing:.12em;font-weight:550;color:#d6dae0}
+.start-tag i{display:block;width:1.45em;height:.8em;transform:skewX(-22deg);background:linear-gradient(90deg,var(--accent) 40%,transparent 40% 60%,var(--accent) 60%)}
+#launch-title{font-size:clamp(26px,4.3vw,57px);font-weight:500;line-height:1.04;letter-spacing:-.05em;margin-top:.34em!important;text-wrap:balance}
+.launch-pct{font-size:clamp(38px,6.5vw,89px);letter-spacing:-.064em;font-weight:500;line-height:.87;white-space:nowrap;font-variant-numeric:tabular-nums}
+.launch-pct small{color:var(--accent);font-size:.47em;margin-left:.15em}
+#launch-track{margin:clamp(19px,3vh,38px) 0 15px;height:4px;background:#36393e;position:relative}
+#launch-track i{display:block;width:var(--fraction);height:100%;background:var(--accent)}
+.launch-detail{align-items:baseline;color:#c1c5cd;font-size:clamp(14px,1.08vw,17px);letter-spacing:-.01em}
+#launch-count{font-variant-numeric:tabular-nums;flex-shrink:0;letter-spacing:0}
+#launch-warning{font-size:clamp(14px,1.12vw,17px);margin-top:10px!important;max-width:65ch;overflow-wrap:anywhere;color:#ffaf93}
+.launch-actions{margin-top:clamp(16px,4vh,44px);justify-content:flex-start;gap:10px 18px;flex-wrap:wrap}
+#launch button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 0;color:#f3f3f4;background:none;border:0;font:500 14px/1.2 "Helvetica Neue",Helvetica,sans-serif}
+#launch button:focus-visible{outline:3px solid #ff703f;outline-offset:4px}
+#launch :is(#launch-lite,#launch-skip){text-decoration:underline;text-underline-offset:5px;text-decoration-color:#777d86}
+#launch :is(#launch-lite,#launch-skip):hover{text-decoration-color:var(--accent)}
+#launch #launch-retry{padding-inline:25px;border-radius:6px;background:#f5f6f8;color:#0b0c0e}
+#launch #launch-retry:hover{background:var(--accent)}
+#launch[data-mode="error"] .launch-pct,#launch[data-mode="choice"] .launch-pct{display:none}
+@media(max-width:620px){
+ .launch-frame{padding-bottom:max(22px,env(safe-area-inset-bottom))}
+ .launch-detail{display:grid;gap:4px}
+ .launch-row{gap:8px}
+ #launch-title{font-size:clamp(23px,6.8vw,36px)}
+ .trace{margin-bottom:clamp(32px,6vh,66px)}
+ .launch-actions{gap:10px 15px}
+ #launch-count{font-size:13px;color:#acb1bd}
+}
+@media(max-height:540px){
+ .launch-frame{padding:14px 0}
+ .trace{width:min(100%,78vh);margin-bottom:14px}
+ .launch-actions{margin-top:8px}
+ #launch-track{margin:14px 0 10px}
+ #launch-title{font-size:clamp(22px,3.7vw,34px)}
+ .launch-pct{font-size:38px}
+ #launch:not([data-mode="loading"]) .trace{display:none}
+}
+@media(max-height:360px){.trace{display:none}}
+@media(max-width:300px){.start-lockup{display:none}.launch-row{flex-wrap:wrap}}
+@media(forced-colors:active){#launch-track{outline:1px solid CanvasText}#launch-track i{background:Highlight;forced-color-adjust:none}#launch button{border:1px solid ButtonText}}
+  </style>
+  <noscript><style>#script-failure,html.static .stage .posters #poster+.offline-sketch{display:none!important}</style></noscript>
+  <link rel="preload" href="style.css" as="style">
+  <script src="src/anchor.js"></script>
+  <link rel="stylesheet" id="site-css" href="style.css">
+  <link rel="modulepreload" href="src/startup.js">
+  <link rel="modulepreload" href="src/garage.js">
   <script src="app.js" type="module"></script>
 </head>
 <body>
@@ -36,6 +128,64 @@
     </g>
   </symbol>
 </svg>
+<div id="launch" data-mode="loading" role="dialog" aria-modal="true" aria-labelledby="launch-title" aria-describedby="launch-info" tabindex="-1">
+  <div class="launch-frame">
+    <div class="launch-head" aria-hidden="true">
+      <div class="brand"><svg><use href="#wing"/></svg><span>Mercury<small>Racing</small></span></div>
+      <svg class="start-lockup" viewBox="0 0 766 104"><use href="#ignition"/></svg>
+    </div>
+    <div class="launch-deck">
+      <div class="trace" aria-hidden="true">
+        <svg viewBox="0 0 924 262" fill="none" stroke="currentColor" stroke-linejoin="round">
+          <defs>
+            <g id="rim-drawing">
+              <circle r="66"/><circle r="61.5" stroke-dasharray="1.5 4" stroke-opacity=".6"/>
+              <circle r="53"/><circle r="49.5"/><circle r="45" stroke-opacity=".32"/>
+              <circle r="11"/><circle r="5.4"/>
+              <path d="M-17 0H17M0-17V17M-1-44h2m0 88h-2"/>
+              <path d="M-31-49Q-18-58 0-58m35 12 6 6m-2-9 6 6m-2-9 6 6" stroke-width="2"/>
+            </g>
+            <g id="touring-drawing">
+              <g stroke-opacity=".32" stroke-width=".8" stroke-dasharray="8 5 1 5">
+                <path d="M2 175H922M200 82V260M716 79V260M17 241H907M40 105H880"/>
+              </g>
+              <path d="m44 227 6-22 5-24q1-11 13-17l55-30q25-22 65-27c39-4 64 7 96 2 42-7 87-58 165-64q92-6 201 31l81 26 70 10q30 1 36 24l-5 17q20 10 20 24l-2 29 11 8-3 10-74 6 3-47c4-58-34-80-71-80-49 0-75 32-75 78l5 45H268l3-43c2-55-30-80-71-80-47 0-75 33-72 85l3 41-86 2z" stroke-width="2.6"/>
+              <use href="#rim-drawing" x="200" y="175"/><use href="#rim-drawing" x="716" y="175"/>
+              <path d="M121 222H49l-10 6 6 3m8-33 64-4 5 29m-69-4 48-7 7-13-47 4m-3-16 61-9 6-24-49 17m23-21q1 11 18 3l35-28q-14-3-29 9m-11 8 18-2 8-8m15-12 22-4-7 7-23 4m39-11 34 1m4 0 12 2m-36-8v-8h5v8m-14-7h12m6 15 33 6 23 13m22-22-34-6"/>
+              <path d="m52 183 72-12m-68 36 39-4m151-88q38 8 85 2l188-2q63-3 100-15 38-8 109 1m-452 7 96-50q-42 11-76 45m17 6q82-64 138-58 76-3 148 38l-48 10-183 7z"/>
+              <path d="M473 51l-10 51 36-3 8-44m-37 46 13-49m118 37 58-1m-295 18 50-41M337 111l-3 20 11 64 15 12h156l48-85-31-19m-46 24 27-1-2 5h-27zm-169-16-3-13 18-5 19 1 6 9-22 3-5 9-15 2z"/>
+              <g stroke="var(--trace-accent,currentColor)" stroke-width="2.5">
+                <path d="m268 225 298-1 59-75-43 64 55 4m-373-7 255-5 62-93m-50 94 67-97m-37 22-23 1m-9 0-7 .5M452 48l-12 8m170 16 19 9M825 112l8-34"/>
+              </g>
+              <path d="m282 118 19 75-12-4q-6-19-7-71m307 59 9-28 26-20q13-9 32-10l-17 23-10 52-41 11zm25-26 18-15m-33 49 27-28m-31 41 27-26m-8 52 32-2M295 216h213m300 10 24-17v-18l-32-10-5 31m-2-47 59 11m-62-20 43-3 7-16-65-5m16 6 43 4m-15-26-17-6-13-32h-12l4 32-9-2-8-31m-25-10 142-4 4 11-139 6zm94-8 52-3-6 34-41-4zm-207 37 66 8m-436 20 43 17 6 45"/>
+              <path d="M67 240h791" stroke-opacity=".65"/>
+            </g>
+          </defs>
+          <use href="#touring-drawing"/>
+        </svg>
+        <svg class="developed" viewBox="0 0 924 262" fill="none" stroke="currentColor" stroke-linejoin="round"><use href="#touring-drawing"/></svg>
+      </div>
+      <div class="launch-row">
+        <div>
+          <p class="start-tag"><i></i><span id="launch-phase">Mercury Racing</span></p>
+          <h2 id="launch-title">Preparing the garage</h2>
+        </div>
+        <span class="launch-pct" aria-hidden="true"><span id="launch-pct">0</span><small>%</small></span>
+      </div>
+      <div id="launch-track" role="progressbar" aria-label="Website loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <div class="launch-detail">
+        <p id="launch-info" role="status" aria-live="polite" aria-atomic="true">Starting the viewer…</p>
+        <div id="launch-count" aria-hidden="true"></div>
+      </div>
+      <p id="launch-warning" role="alert" hidden></p>
+      <div class="launch-actions">
+        <button id="launch-retry" type="button" hidden>Retry</button>
+        <button id="launch-skip" type="button" hidden>Skip this image</button>
+        <button id="launch-lite" type="button">Use still views</button>
+      </div>
+    </div>
+  </div>
+</div>
 <a class="skip" href="#team">Skip the garage</a>
 <header class="mast" id="mast">
   <div class="bar frame">
@@ -60,10 +210,14 @@
 <main>
   <section id="garage" class="garage" aria-label="Ignition concept garage">
     <div class="stage" id="stage">
-      <div class="posters"><picture>
-        <source id="narrow" media="(max-aspect-ratio: 11/10)" srcset="assets/studio/hero-narrow.webp">
-        <img id="poster" src="assets/studio/hero.webp" alt="A silver and orange-red RC touring concept on white dish wheels in a pit garage." fetchpriority="high">
-      </picture></div>
+      <div class="posters">
+        <img id="poster" class="js" alt="A silver and orange-red RC touring concept on white dish wheels in a pit garage.">
+        <svg class="offline-sketch" viewBox="0 0 924 262" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" role="img" aria-label="Line drawing of the Mercury concept. The full view is unavailable."><use href="#touring-drawing"/></svg>
+        <noscript><picture>
+          <source media="(max-aspect-ratio: 11/10)" srcset="assets/studio/hero-narrow.webp">
+          <img class="plain-hero" src="assets/studio/hero.webp" alt="A silver and orange-red RC touring concept on white dish wheels in a pit garage.">
+        </picture></noscript>
+      </div>
       <canvas hidden id="car" tabindex="0" role="group" aria-label="Interactive RC concept car" aria-describedby="model-help"></canvas>
       <span id="model-help" class="sr" hidden>Drag horizontally or use the left and right arrows to orbit. Use the up and down arrows to raise or lower the camera. Press Home for the opening view. Camera views are also available below.</span>
       <div class="shade" aria-hidden="true"></div>
@@ -90,10 +244,13 @@
           </div>
           <div class="model-bar js">
             <span id="drag-hint" hidden><svg class="icon " aria-hidden="true"><use href="#orbit"/></svg><span>Drag<span class="orbit-verb"> to orbit</span><span class="key-hint"> or use arrow keys</span></span></span>
-            <span id="version" role="status">Loading 3D</span><button id="try-live" hidden>Try 3D</button>
+            <span id="version" role="status">Preparing 3D</span><button id="try-live" hidden>Try 3D</button>
           </div>
           <div role="status" class="sr" id="camera-status"></div>
-          <p class="static-note">Still rendering. Enable JavaScript to orbit the car.</p>
+          <div class="static-note">
+            <noscript>Still rendering. Enable JavaScript to orbit the car.</noscript>
+            <span id="script-failure">The viewer scripts did not load. <a href="index.html">Reload the site</a> or <a href="#team">read the team story</a>.</span>
+          </div>
         </div>
         <div class="notice">Concept model <span aria-hidden="true">/</span> Not a team race car</div>
         <a class="scroll js" href="#team"><svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg><span>Scroll to orbit</span></a>

@@ -1,11 +1,14 @@
-import {createGarage} from './src/garage.js';
+import {startup} from './src/startup.js';
+import {warmImage,readyURL} from './src/media.js';
 import {frameQueue} from './src/stills.js';
 import {frameInfo} from './src/frame-info.js';
-import {cancelDownloads} from './src/transport.js';
+import {nextFrame,problem,guard} from './src/transport.js';
 import {assembly,workCamera,workWindow,partViews,tallTools,lens,garageViews,details} from './src/poses.js';
 import {colorStudy} from './src/study.js';
 import {setupFilm} from './src/film.js';
 
+if(!window.mercuryBoot?.basic)initialise();
+function initialise(){
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
 const root=document.documentElement, stage=$('#stage'), garage=$('#garage'), canvas=$('#car');
 const motion=$('#motion'), menu=$('#menu'), views=$('#views'), angles=$('#angles');
@@ -101,7 +104,7 @@ const titles=[opener,
 ];
 let renderer=null, active='hero', bare=false, turn=0, lift=0, tween=null, pointer=null;
 let closeUp=null, push=0;
-let expose=0, queuedCut=false, inputX=0,inputY=0,velocityX=0,velocityY=0,inputClock=0;
+let expose=0, inputX=0,inputY=0,velocityX=0,velocityY=0,inputClock=0;
 let eased=0, progress=0, atRest=true, lastTime=0, tick=0, dirty=true, act=0;
 let lastScheduled=false, lastRendered=0, slow=0, userLive=false, mode='idle';
 let disabledHere=false;
@@ -132,14 +135,14 @@ const labDesc=$('#lab-desc'),labMode=$('#lab-mode'),labRetry=$('#lab-retry');
 let labStill=$('#lab-img'),decodedStep=-1,decodedKey='',lastLab=-1,tallLab=false;
 const partReference=i=>tallLab&&i===2?tallTools:partViews[i];
 const arcLimits=i=>tallLab&&i===2?[15,70,34,78]:partArcs[i];
-let hasPage=false,detailPending=false,detailFailed=false,loadId=0,thrifty=false,probeRequested=false;
+let hasPage=false;
 let status='Loading 3D',currentStill='hero',stillPortrait=matchMedia('(max-aspect-ratio: 11/10)').matches;
 const labFrames=frameQueue(), garageFrames=frameQueue();
 const study=colorStudy(change,roving);
 let inStudio=false;
 labFrames.track(labStill);
-const labReady=()=>!!renderer?.detailed;
-const canDraw=()=>!!renderer&&(inStudio||!(inLab||bare)||labReady());
+const labReady=()=>!!renderer;
+const canDraw=()=>!!renderer;
 const markers=all('#team,#engineering,#workbench,#testing,#seasons,.studio,.results,.entries details,#gallery,.tiles,#film,footer');
 
 function commitLab(index){
@@ -151,9 +154,9 @@ function commitLab(index){
 function labStatus(){
   if(labReady()&&selectedStep>=3)return 'Drag or use arrow keys';
   if(labReady())return reduced||!labTravel||selectedStep===2?'Drag to orbit':selectedStep===1?'Scroll to inspect':'Scroll to lift';
-  if(detailFailed||mode==='still'&&status==='3D unavailable')return '3D unavailable';
-  if(mode==='still'&&navigator.connection?.saveData)return 'Data saver · Stills';
-  return detailPending||mode==='loading'?'Still view · Loading 3D':'Still views';
+  if(status!=='Still views')return status;
+  if(navigator.connection?.saveData)return 'Data saver · Stills';
+  return 'Still views';
 }
 function previewLab(index){
   lastLab=index;
@@ -227,10 +230,7 @@ function showStep(t,immediate=false){
   labTarget=t;
   labGoal=true;
   if(!labReady()||immediate||reduced){
-    if(!labReady()){
-      lastLab=-1;
-      if(renderer)requireDeck();
-    }
+    if(!labReady())lastLab=-1;
     labT=t;updateLab(t);
   }
   change();
@@ -472,13 +472,11 @@ function restoreReading(anchor){
 }
 
 function motionState(){
+  if(!hasPage)return;
   const marker=readingAnchor();
   const running=!reduced&&mode==='live';
   const wasRunning=root.classList.contains('running');
-  // A working shell can outlive a failed chassis download. Release only
-  // the workbench track while it has no deck, so refocusing Retry cannot
-  // use a browser-generated scroll offset as a new lift percentage.
-  const track=running&&!detailFailed;
+  const track=running;
   const wasTrack=root.classList.contains('bench-track');
   // The browser can scroll a control into view before keyboard activation.
   // While a still is onscreen its pixel offset is not a disassembly value.
@@ -504,10 +502,10 @@ function motionState(){
   motion.disabled=reduce.matches;
   motion.title=reduce.matches?'Reduced motion is enabled on this device.':reduced?'Turn on motion and muted film autoplay':'Turn off motion and film autoplay';
   $('#motion-note').textContent=motion.title;
-  film.motion(!reduced);
+  film.motion(!reduced,filmReady);
   finishInput(); finishShot();
   setBenchMode(labReady());
-  const returningToGarage=running&&!wasRunning&&visible&&document.activeElement===views&&
+  const returningToGarage=running&&!wasRunning&&visible&&(returning||document.activeElement===views)&&
     views.getBoundingClientRect().bottom>mast.offsetHeight&&stage.clientHeight<=innerHeight+1;
   const keep=here&&track&&!wasTrack?{pin:lab,t:labT}:
     returningToGarage?{pin:garage,t:0}:marker;
@@ -525,6 +523,7 @@ reduce.addEventListener('change',e=>{reduced=e.matches||disabledHere;motionState
 let W,H,travel,fit,visible=true,portrait=false,visibleSection='';
 const chapters=all('main>section'), anchors=all('#navigation a');
 function layout(marker=null){
+  if(!hasPage)return;
   const resized=prevWidth>0&&(prevWidth!==innerWidth||prevHeight!==innerHeight);
   const anchor=marker?.pin||marker?.el?marker:(resized?reading:null);
   prevWidth=innerWidth;prevHeight=innerHeight;
@@ -549,6 +548,7 @@ function layout(marker=null){
   dirty=true;requestPaint();
 }
 function measure(){
+  if(!hasPage)return;
   const y=-garage.getBoundingClientRect().top;
   progress=travel>0?clamp(y/travel):0;
   visible=y<travel+H+10 && y>-H;
@@ -675,26 +675,19 @@ function paint(now){
   try {
     pose.moving=moving;
     const info=renderer.render(pose);
-    if(!info)return;
+    if(!info)throw problem('render');
     refining=info.refining;
     if(!canvas.classList.contains('live')){
       if(!renderer.healthy())throw Error('Cannot present the garage');
       canvas.classList.add('live');$('.posters').setAttribute('aria-hidden','true');
       $('#drag-hint').hidden=false;version.hidden=true;
     }
-  }catch{fallback('Still views',true);return}
+  }catch(error){launch.failure(error.code?error:problem('render'));return}
   if(moving&&!atRest&&lastRendered){
     const delay=now-lastRendered;
     // A gap between two input events is not time spent rendering.
     if(delay>115&&lastScheduled)slow++;else slow=Math.max(0,slow-.6);
-    if(slow>9&&!userLive){fallback('Still views',true);return}
-  }
-  // Use a larger backdrop only if the actual room is unavailable.
-  // Direct visits to the workbench and the color stage use only the small probe.
-  if(!probeRequested&&!thrifty&&!economy&&!inStudio&&!inLab&&visible&&W>660&&!bare&&!moving){
-    probeRequested=true;
-    const scene=renderer;
-    scene.sharpen().then(()=>{if(renderer===scene)change()}).catch(()=>{});
+    if(slow>9&&!userLive&&!root.classList.contains('booting')){fallback('Slow device · Stills');return}
   }
   lastRendered=now;atRest=!moving;dirty=refining;
   lastScheduled=!!(tween||following||settling||refining);
@@ -729,6 +722,7 @@ function sizePoster(){
   const width=details[key]?Math.min(W/span,fit.frameH/relative)
     :Math.min(W*target/span,fit.frameH*fit.height/relative);
   poster.style.top=fit.center*100+'%';
+  if(!poster.naturalWidth)$('.offline-sketch').style.top=poster.style.top;
   poster.style.width=width+'px';
   poster.classList.toggle('feather',width<W*.966);
 }
@@ -745,9 +739,10 @@ function posterFor(name){
     all('[data-shot]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.shot===currentStill)));
     version.dataset.loading='';version.textContent='Loading view…';
   },img=>{
-    if(renderer&&(name!=='chassis'||labReady()))return;
+    if(renderer)return;
     img.alt=captions[name];img.id='poster';
-    $('.posters').replaceChildren(img);poster=img;
+    poster.replaceWith(img);poster=img;
+    poster.parentElement.removeAttribute('data-no-photo');
     currentStill=name;stillPortrait=narrow;
     selected(name);sizePoster();
     delete version.dataset.loading;version.textContent=status;
@@ -755,7 +750,7 @@ function posterFor(name){
     delete version.dataset.loading;
     version.textContent='Retry in Views';
     version.dataset.loading='';
-    if(!renderer||detailFailed){
+    if(!renderer){
       if(currentStill!==name)openShot(currentStill,false);
       version.textContent='Retry in Views';version.dataset.loading='';
     }
@@ -767,38 +762,22 @@ function finishShot(){
   expose=tween.c1;closeUp=tween.to;push=Number(!!closeUp);
   tween=null;
 }
-function pendingCut(on){
-  queuedCut=on;
-  if(!canvas.classList.contains('live'))return;
-  version.hidden=!on;
-  $('#drag-hint').hidden=on;
-  if(on)setVersion('Loading chassis…');
-}
 function openShot(name,animate=true){
   finishInput();
-  // Keep the interactive shell visible while the separate drivetrain streams.
-  // Enter the dissolve from the current orbit only when the second mesh is ready.
-  if(animate&&renderer&&name==='chassis'&&!labReady()&&!detailFailed&&
-       canvas.classList.contains('live')&&!bare){
-    requireDeck();pendingCut(true);return;
-  }
-  if(queuedCut)pendingCut(false);
   active=name;
-  if(renderer&&(name!=='chassis'||labReady()))selected(name);
+  if(renderer)selected(name);
   bare=name==='chassis';
-  if(renderer&&detailFailed)retry.hidden=!bare;
   const route=path(eased);
   const [a,b]=name==='hero'?[route.angle,route.elevation]:shots[name];
   const targetTurn=turn+shortest(route.angle+turn,a),targetLift=b-route.elevation;
   const cut=Number(bare),to=details[name]?name:null;
-  if(renderer&&animate&&!reduced&&(!bare||labReady())&&canvas.classList.contains('live')){
+  if(renderer&&animate&&!reduced&&canvas.classList.contains('live')){
     const sweep=Math.max(Math.abs(targetTurn-turn),1.45*Math.abs(targetLift-lift));
     const minDuration=closeUp&&to?1190:to||closeUp?838:Math.abs(cut-expose)>.1?742:325;
     const duration=to||closeUp?Math.max(minDuration,733+sweep*3.14):clamp(305+sweep*3.7,minDuration,922);
     tween={a0:turn,a1:targetTurn,b0:lift,b1:targetLift,c0:expose,c1:cut,from:closeUp,to,push,start:performance.now(),duration};
   }else{tween=null;turn=targetTurn;lift=targetLift;expose=cut;closeUp=to;push=Number(!!to)}
-  if(!renderer||bare&&!labReady()){
-    if(renderer)requireDeck();
+  if(!renderer){
     posterFor(name);
   }else{
     garageFrames.clear();delete version.dataset.loading;
@@ -913,7 +892,6 @@ function sampleInput(now){
 }
 function orbit(dx,dy,stamp){
   if(!inStudio&&!inLab){
-    if(queuedCut)pendingCut(false);
     // Grabbing a moving camera stops its angular travel, but preserves the
     // transition between body and chassis (including the lighting pass).
     if(tween)tween.manual=true;
@@ -985,9 +963,6 @@ if(window.ResizeObserver){
   sizes.observe(stage);sizes.observe($('.rail'));sizes.observe($('.bench-copy'));
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastRendered=0;change()}});
-const economy=navigator.connection?.saveData || navigator.deviceMemory<=2 ||
-  (navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=2) ||
-  /^(?:slow-)?2g$/.test(navigator.connection?.effectiveType||'');
 function setVersion(label){
   status=label;
   if(!garageFrames.pending){
@@ -1007,113 +982,89 @@ function surface(){
   }
 }
 function ensureScene(){
-  if(!hasPage||document.hidden)return;
-  if(!(visible||labSeen||study.seen))return;
-  if(mode==='still'&&visible&&!garageFrames.pending&&active&&(currentStill!==active||portrait!==stillPortrait))posterFor(active);
-  if(mode==='idle'){
-    if(economy&&!userLive)fallback('Still views',true);
-    else start();
-  }else if(renderer&&!labReady()&&(labSeen||bare))requireDeck();
+  if(!hasPage||document.hidden||mode!=='still'||!visible||garageFrames.pending||!active)return;
+  if(currentStill!==active||portrait!==stillPortrait)posterFor(active);
 }
-function fallback(label,offer=false){
-  loadId++;
-  cancelDownloads();
-  if(queuedCut){queuedCut=false;openShot('chassis',false)}
-  finishInput();renderer=null;mode='still';pointer=null;detailPending=false;detailFailed=false;
+
+function fallback(label){
+  finishInput();
+  renderer?.dispose();renderer=null;mode='still';pointer=null;
   surface();
-  retry.textContent='Try 3D';retry.hidden=!offer;labRetry.hidden=!offer;
-  retry.removeAttribute('aria-label');
+  retry.textContent='Try 3D';retry.hidden=labRetry.hidden=false;
   setVersion(label);
   if(visible)posterFor(active||'hero');
   motionState();story(0);updateLab(labT);
 }
-async function requireDeck(force=false){
-  if(!renderer||renderer.detailed||detailPending||detailFailed&&!force)return;
-  const scene=renderer;
-  detailPending=true;detailFailed=false;labRetry.hidden=true;retry.hidden=true;
-  setVersion('Loading 3D');
-  if(!labFrames.pending)labMode.textContent=labStatus();
-  try{
-    if(labSeen)scene.prepareBench();
-    await scene.loadDetail(labSeen||bare?'auto':'low');
-    if(scene!==renderer)return;
-    detailPending=false;
-    garageFrames.clear();
-    if(!reduced&&!root.classList.contains('bench-track'))motionState();
-    else setBenchMode(true);
-    if(queuedCut)openShot('chassis');
-    else if(bare)selected('chassis');
-    surface();change();
-  }catch{
-    if(scene!==renderer)return;
-    detailPending=false;detailFailed=true;labRetry.hidden=false;
-    if(queuedCut)openShot('chassis',false);
-    if(bare)retry.hidden=false;
-    if(!labFrames.pending)labMode.textContent=labStatus();
-    if(bare)setVersion('Still view');
-    if(root.classList.contains('bench-track'))motionState();
+
+let started=false,filmReady=false,returning=false;
+async function mount(scene,signal,{partial,skipped}){
+  const first=!started;
+  const narrow=matchMedia('(max-aspect-ratio: 11/10)').matches;
+  const key=active||'hero';
+  const url='assets/studio/'+key+(narrow?'-narrow':'')+'.webp';
+  const target=skipped.has(url)?'front':key;
+  const src='assets/studio/'+target+(narrow?'-narrow':'')+'.webp';
+  if((!partial||readyURL(src)!==src)&&!skipped.has(src)){
+    try{
+      await warmImage(src,poster,signal);
+      currentStill=target;stillPortrait=narrow;
+      poster.alt=captions[target];
+    }catch(e){
+      guard(signal);
+      if(!scene)throw Object.assign(e,{fileTask:{kind:'image',url:src,group:'Still views'}});
+    }
+  }
+  guard(signal);
+  garageFrames.clear();
+  renderer=scene;mode=scene?'live':'still';
+  slow=0;lastRendered=0;lastScheduled=false;
+  retry.hidden=labRetry.hidden=!!scene;
+  if(!poster.naturalWidth)poster.classList.add('unavailable');
+  setVersion(partial?'Limited views':'Still views');
+  hasPage=true;
+  filmReady=!skipped.has($('#film-direct').getAttribute('href'))&&!partial;
+  for(const img of all('img[data-file]')){
+    if(!img.naturalWidth){
+      img.classList.add('unavailable');
+      img.parentElement?.setAttribute('data-no-photo','');
+    }
+  }
+  selected(!scene&&skipped.has(url)?target:key);
+  surface();
+  motionState();
+  if(returning&&scene)openShot(key,false);
+  if(first&&location.hash)restoreChapter();
+  change();
+  await nextFrame(signal);await nextFrame(signal);
+  guard(signal);
+  if(scene&&(visible||labSeen||study.seen)){
+    if(!canvas.classList.contains('live')||!scene.healthy())throw problem('render');
+  }else if(!scene&&!partial){
+    await Promise.all([labFrames.wait(),study.wait(),garageFrames.wait()]);
   }
 }
-async function start(){
-  const token=++loadId, began=performance.now();
-  mode='loading';retry.hidden=true;labRetry.hidden=true;
-  surface();setVersion('Loading 3D');
-  if(!labFrames.pending)labMode.textContent=labStatus();
-  const longLoad=setTimeout(()=>{
-    if(mode==='loading'&&token===loadId){
-      retry.hidden=false;retry.textContent='Stills';
-      retry.setAttribute('aria-label','Stop loading 3D and use still views');
-    }
-  },8000);
-  let progress=-1;
-  try {
-    const scene=await createGarage(canvas,()=>{
-      if(token===loadId)fallback('Still views',true);
-    },{progressive:true,initialSpace:labSeen?'service':visible?'paddock':null,
-      isCurrent:()=>token===loadId,onSurface:change,onProgress:p=>{
-      const step=Math.floor(p*10);
-      if(step<=progress||token!==loadId||performance.now()-began<1100)return;
-      progress=step;setVersion('3D · '+(step*10)+'%');
-    }});
-    if(token!==loadId)return;
-    renderer=scene;mode='live';slow=0;lastRendered=0;probeRequested=false;
-    thrifty=performance.now()-began>4300||navigator.connection?.effectiveType==='3g';
-    retry.hidden=true;
-    if(!bare||labReady()){
-      garageFrames.clear();selected(active||'hero');
-    }
-    motionState();surface();change();
-    if(!labReady()&&(labSeen||bare))requireDeck();
-  }catch(e){
-    if(token===loadId)fallback('3D unavailable',e.message!=='No WebGL 2');
-  }finally{
-    clearTimeout(longLoad);
-    retry.removeAttribute('aria-label');
-  }
+function rollback(){
+  renderer=null;hasPage=false;mode='idle';
+  surface();
+  cancelAnimationFrame(tick);tick=0;
+}
+function ready(){
+  started=true;returning=false;
+  layout();film.refresh();
 }
 function retryHere(event){
   const onBench=event.currentTarget===labRetry;
+  returning=!onBench;
   if(onBench)benchChoice=true;
   const target=onBench?(part>=0?parts[part]:steps[clamp(selectedStep,0,2)]):views;
   target.focus({preventScroll:true});
-  if(mode==='loading'){fallback('Still views',true);return}
   userLive=true;
-  if(renderer)requireDeck(true);else start();
+  launch.retry();
 }
 retry.addEventListener('click',retryHere);
 labRetry.addEventListener('click',retryHere);
-selected(active);motionState();
-// Wait for native hash navigation and history restoration before testing
-// visibility. A deep link to Gallery must not pay for 3D it hasn't visited.
-function initialized(){
-  requestAnimationFrame(()=>{
-    hasPage=true;layout();ensureScene();
-    if(location.hash)restoreChapter();
-  });
-}
-if(document.readyState==='complete')initialized();
-else addEventListener('pageshow',initialized,{once:true});
 document.addEventListener('visibilitychange',ensureScene);
+
 
 // Editorial archive viewer
 const tiles=all('.tile'), filters=all('.filters button'), viewer=$('#lightbox');
@@ -1141,13 +1092,13 @@ async function view(i){
   $('.image-view').classList.toggle('sheet',a.dataset.kind==='Engineering');
   $('#caption').textContent=a.querySelector('span').firstChild.nodeValue+' — '+a.querySelector('small').textContent;
   $('.direction').hidden=images.length<2;
-  if(!img.src||img.classList.contains('unavailable'))loadImage(img,true);
   try{
-    await img.decode();
+    if(!img.src||img.classList.contains('unavailable'))await warmImage(img.dataset.file,img);
+    if(img.decode)await img.decode();
     if(seq!==swap)return;
     large.alt=img.alt;
     if(large.src!==img.src)large.src=img.src;
-    await large.decode();
+    if(large.decode)await large.decode();
     if(seq!==swap)return;
     large.hidden=false;imageStatus.hidden=true;
   }catch{
@@ -1198,22 +1149,8 @@ viewer.addEventListener('close',()=>{
     source.scrollIntoView({block:'start',behavior:'instant'});
 });
 
-
-// Constrain the browser's large native lazy-image look-ahead on slow connections.
-// The HTML also includes ordinary links and noscript images.
-function loadImage(img,priority=false){
-  img.fetchPriority=priority?'high':'low';
-  img.classList.remove('unavailable');
-  img.addEventListener('error',()=>img.classList.add('unavailable'),{once:true});
-  img.src=img.dataset.file;
+let launch;
+if(!window.mercuryBoot||window.mercuryBoot.claim()){
+  launch=startup({canvas,mount,release:ready,rollback,onLost:()=>fallback('3D unavailable')});
 }
-const pictures=all('img[data-file]');
-if('IntersectionObserver' in window){
-  const loader=new IntersectionObserver(entries=>{
-    for(const e of entries)if(e.isIntersecting){
-      loader.unobserve(e.target);
-      if(!e.target.src)loadImage(e.target);
-    }
-  },{rootMargin:'240px 0px'});
-  for(const img of pictures)loader.observe(img);
-}else pictures.forEach(img=>loadImage(img));
+}

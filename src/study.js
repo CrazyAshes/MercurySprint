@@ -112,5 +112,5 @@ export function colorStudy(redraw,roving){
     turn=(turn+dx)%360;
     pitch=clamp(elevation+pitch+dy,1.6,54)-elevation;
   }
-  return {swatch,measure,camera,orbit,reset:()=>activate(key,false),get seen(){return seen}};
+  return {swatch,measure,camera,orbit,wait:queue.wait,reset:()=>activate(key,false),get seen(){return seen}};
 }

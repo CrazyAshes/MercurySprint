@@ -1,10 +1,9 @@
 /* One indexed mesh per room. Positions, surface normals and local skylight
  * visibility are sampled offline, never recalculated during an orbit. */
-import {file} from './transport.js';
+import {expand,pause} from './transport.js';
 
-export async function unpack(data){
-  const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const raw=new Uint8Array(await new Response(stream).arrayBuffer());
+export async function unpack(data,signal){
+  const raw=new Uint8Array(await expand(data,0x34544950,signal));
   if(raw.length<20)throw Error('Missing pit header');
   const header=new DataView(raw.buffer);
   const nv=header.getUint32(4,true),ni=header.getUint32(8,true);
@@ -35,8 +34,7 @@ export async function unpack(data){
       let delta=0;
       for(let i=k;i<bytes.length;i+=stride)bytes[i]=(delta+=raw[cursor++]);
       if(performance.now()-slice>3.25){
-        if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
-        else await new Promise(resolve=>setTimeout(resolve,0));
+        await pause(signal);
         slice=performance.now();
       }
     }
@@ -44,15 +42,6 @@ export async function unpack(data){
   }
   const surface=await reverse(nv,20),index=await reverse(ni,4);
   return {surface,index,count:ni,regions,lighting:raw.subarray(cursor)};
-}
-export async function loadSpace(name){
-  const data=await unpack(await file('assets/models/'+name+'.bin','low'));
-  // A missing bitmap decoder must not discard the 3D parts themselves.
-  if(data.lighting.length&&typeof createImageBitmap==='function'){
-    const baked=new Blob([data.lighting],{type:'image/jpeg'});
-    data.light=await createImageBitmap(baked).catch(()=>null);
-  }
-  return data;
 }
 // Signed support of each cluster against the shifted screen planes.
 // The quantised boxes include all vertices and a conservative edge guard,
@@ -83,11 +72,11 @@ export function selectRegions({axes,eye,zoom,shift,explode},data,counts,offsets)
   }
   return written;
 }
-export function uploadSpace(gl,{surface,index,regions,light}){
-  const vao=gl.createVertexArray();
+export function uploadSpace(gl,{surface,index,regions,light},own){
+  const vao=own('VertexArray');
   gl.bindVertexArray(vao);
   function bind(kind,bytes){
-    const buffer=gl.createBuffer();
+    const buffer=own('Buffer');
     gl.bindBuffer(kind,buffer);gl.bufferData(kind,bytes,gl.STATIC_DRAW);
   }
   bind(gl.ARRAY_BUFFER,surface);
@@ -99,7 +88,7 @@ export function uploadSpace(gl,{surface,index,regions,light}){
     gl.vertexAttribPointer(i,n,type,norm,20,offset);
   });
   gl.bindVertexArray(null);
-  const map=gl.createTexture();
+  const map=own('Texture');
   gl.activeTexture(gl.TEXTURE7);
   gl.bindTexture(gl.TEXTURE_2D,map);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);

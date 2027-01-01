@@ -60,7 +60,7 @@ export function setupFilm(){
     }
   }
   function occupancy(){
-    if(document.hidden||dialog.open||mast.classList.contains('open'))return 0;
+    if(document.documentElement.classList.contains('booting')||document.hidden||dialog.open||mast.classList.contains('open'))return 0;
     if(fullscreen())return 1;
     const r=screen.getBoundingClientRect(),top=mast.offsetHeight;
     const visible=Math.min(innerHeight,r.bottom)-Math.max(top,r.top);
@@ -136,7 +136,7 @@ export function setupFilm(){
     if(!video.ended)return;
     held=true;controls('ended','Film ended');
   });
-  video.addEventListener('error',()=>{if(video.hasAttribute('src')&&video.error)problem('media')});
+  video.addEventListener('error',()=>{if(!document.documentElement.classList.contains('booting')&&video.hasAttribute('src')&&video.error)problem('media')});
   seek.addEventListener('pointerdown',()=>{busy=true});
   for(const e of ['pointerup','pointercancel','blur','change'])seek.addEventListener(e,()=>{busy=false;drawTime()});
   seek.addEventListener('input',()=>{
@@ -228,10 +228,11 @@ export function setupFilm(){
   addEventListener('pagehide',leave);
   controls('cover');drawTime();
   return {
-    motion(permitted){
+    motion(permitted,available=true){
       const justDisabled=motionOn&&!permitted;
       motionOn=permitted;
-      canAuto=motionOn&&!dataSaver;
+      canAuto=motionOn&&!dataSaver&&available;
+      if(!available&&!active())controls('error','Film not loaded. Try again or open the MP4.');
       video.loop=canAuto;
       if(justDisabled&&active())stop();
       schedule();

@@ -1,3 +1,5 @@
+import {readyURL} from './media.js';
+import {decoded} from './transport.js';
 /* A request is provisional until its image is decoded. Commit one coherent
  * frame, caption and pressed state. Ignore stale completions, including errors.
  * Cache decoded elements while switching, without relying on HTTP cache headers. */
@@ -15,8 +17,7 @@ export function frameQueue(){
       const image=new Image();
       image.fetchPriority='high';
       image.decoding='async';
-      image.src=url;
-      const decoding=image.decode().then(()=>{
+      const decoding=decoded(image,readyURL(url)).then(()=>{
         if(!image.naturalWidth)throw Error('No image');
         return image;
       }).catch(e=>{frames.delete(url);throw e});
@@ -45,5 +46,5 @@ export function frameQueue(){
     const decoding=img.decode().then(()=>img).catch(e=>{frames.delete(url);throw e});
     decoding.catch(()=>{});frames.set(url,decoding);
   }
-  return {track,show,clear,get pending(){return pending}};
+  return {track,show,clear,wait:()=>frames.get(pending)?.catch(()=>{}),get pending(){return pending}};
 }
