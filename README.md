@@ -6,6 +6,16 @@
 
 Mercury Racing is a student RC team from Beijing competing in the National STEM League. This website brings together the team, its engineering work and race-day moments in an interactive experience.
 
+## Demo / 演示
+
+
+
+https://github.com/user-attachments/assets/1ce3ecfb-09aa-4011-b288-52ad7190dc0f
+
+
+
+
+
 ## Explore the site
 
 **IGNITION** is an interactive 3D RC touring concept. The model is a concept, not the team's race car.
