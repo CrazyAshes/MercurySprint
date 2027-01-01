@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en" class="static">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mercury Racing — Ignition | RC engineering at Beijing Haidian Kaiwen Academy</title>
+  <meta name="description" content="Explore Mercury Racing, a student team competing in the National STEM League. Orbit an original RC touring concept, then see how the team prepares for a 15-metre drag race.">
+  <meta name="theme-color" content="#0b0c0f">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="src/anchor.js"></script>
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+  <symbol id="wing" viewBox="0 0 98 46">
+    <path d="M1 1h23l-2 6H7zm8 11h12l-2 6h-4zm19-11h19l5 23L74 1h19L78 45H60l7-21-16 17H41l-5-17-7 21H13z"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="orbit" viewBox="0 0 24 24"><path d="M7 10a10 5 0 1 1-3.5 7M3 12v5h5M8 9l4-2 4 2v5l-4 2-4-2zM8 9l4 2 4-2m-4 2v5"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M8 6l1.6-2h4.8L16 6h4a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V7.5A1.5 1.5 0 0 1 4 6z"/><circle cx="12" cy="12.6" r="4"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path class="filled" d="M6 3.8a.7.7 0 0 1 1-.6l14 8.2a.7.7 0 0 1 0 1.2L7 20.8a.7.7 0 0 1-1-.6z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path class="filled" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5M3 15v5h6m6 0h6v-5"/></symbol>
+  <symbol id="collapse" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></symbol>
+  <symbol id="ignition" viewBox="0 0 766 104">
+    <g transform="translate(22 2) skewX(-12)" fill-rule="evenodd">
+      <path d="M0 0h40v100H0z"/>
+      <path d="M66 0h95v26H91l-5 5v38l5 5h33V61H99V41h62v59H64L48 84V18z"/>
+      <path d="M170 0h40l39 50V0h37v100h-39l-40-50v50h-37z"/>
+      <path d="M296 0h40v100h-40zM344 0h106v30h-33v70h-40V30h-33z"/>
+      <path d="M458 0h40v100h-40z"/>
+      <path d="M523 0h78l16 16v68l-16 16h-78l-16-16V16zm26 27-4 4v38l4 4h26l4-4V31l-4-4z"/>
+      <path d="M626 0h40l39 50V0h37v100h-39l-40-50v50h-37z"/>
+    </g>
+  </symbol>
+</svg>
+<a class="skip" href="#team">Skip the garage</a>
+<header class="mast" id="mast">
+  <div class="bar frame">
+    <a href="#garage" class="brand" aria-label="Mercury Racing, back to the garage">
+      <svg aria-hidden="true"><use href="#wing"/></svg>
+      <span>Mercury<small>Racing</small></span>
+    </a>
+    <nav id="navigation" aria-label="Main navigation">
+      <a href="#garage" class="home-item">Garage</a>
+      <a href="#team">Team</a>
+      <a href="#engineering">Engineering</a>
+      <a href="#seasons">Seasons</a>
+      <a href="#gallery">Gallery</a>
+    </nav>
+    <div class="tools js">
+      <button id="motion" aria-label="Motion" aria-describedby="motion-note" aria-pressed="true"><span id="motion-state">Motion on</span><span class="switch" aria-hidden="true"></span></button>
+      <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><span></span><span></span></button>
+    </div>
+  </div>
+  <span id="motion-note" class="sr">Controls the scroll camera and automatic film playback.</span>
+</header>
+<main>
+  <section id="garage" class="garage" aria-label="Ignition concept garage">
+    <div class="stage" id="stage">
+      <div class="posters"><picture>
+        <source id="narrow" media="(max-aspect-ratio: 11/10)" srcset="assets/studio/hero-narrow.webp">
+        <img id="poster" src="assets/studio/hero.webp" alt="A silver and orange-red RC touring concept on white dish wheels in a pit garage." fetchpriority="high">
+      </picture></div>
+      <canvas hidden id="car" tabindex="0" role="group" aria-label="Interactive RC concept car" aria-describedby="model-help"></canvas>
+      <span id="model-help" class="sr" hidden>Drag horizontally or use the left and right arrows to orbit. Use the up and down arrows to raise or lower the camera. Press Home for the opening view. Camera views are also available below.</span>
+      <div class="shade" aria-hidden="true"></div>
+      <div class="rail frame">
+        <div class="lockup">
+          <div class="eyebrow"><i class="slashes" aria-hidden="true"></i><span id="chapter">NEXT<span aria-hidden="true"> / </span>RC touring concept</span></div>
+          <h1><span class="sr">Mercury Racing — Ignition</span><svg aria-hidden="true" viewBox="0 0 766 104"><use href="#ignition"/></svg></h1>
+          <div class="act" aria-hidden="true"></div>
+          <p id="line">We’re Mercury Racing, a student RC team from Beijing competing in the National STEM League.</p>
+        </div>
+        <div class="hero-actions">
+          <div class="hero-buttons">
+            <a class="primary" href="#engineering">Explore engineering<svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+            <div class="view-tools js">
+              <button class="view-button" id="views" aria-controls="angles" aria-expanded="false"><svg class="icon " aria-hidden="true"><use href="#camera"/></svg><span>Views</span></button>
+            <div class="angles" id="angles" role="group" aria-label="Choose a camera view" hidden>
+              <button data-shot="hero">Opening view</button><button data-shot="front">Front</button>
+              <button data-shot="side">Side</button><button data-shot="rear">Rear</button>
+              <button data-shot="tail">Rear three-quarter</button><button data-shot="low">Low angle</button>
+              <button data-shot="high">High angle</button><button data-shot="chassis">Chassis</button>
+              <button data-shot="lamp">Headlight detail</button><button data-shot="aero">Wing detail</button>
+            </div>
+            </div>
+          </div>
+          <div class="model-bar js">
+            <span id="drag-hint" hidden><svg class="icon " aria-hidden="true"><use href="#orbit"/></svg><span>Drag<span class="orbit-verb"> to orbit</span><span class="key-hint"> or use arrow keys</span></span></span>
+            <span id="version" role="status">Loading 3D</span><button id="try-live" hidden>Try 3D</button>
+          </div>
+          <div role="status" class="sr" id="camera-status"></div>
+          <p class="static-note">Still rendering. Enable JavaScript to orbit the car.</p>
+        </div>
+        <div class="notice">Concept model <span aria-hidden="true">/</span> Not a team race car</div>
+        <a class="scroll js" href="#team"><svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg><span>Scroll to orbit</span></a>
+      </div>
+      <div class="track" aria-hidden="true"><span></span></div>
+    </div>
+  </section>
+  <section id="team" aria-labelledby="team-title" class="paper">
+    <div class="frame">
+      <div class="editorial-opening">
+        <div>
+          <p class="eyebrow"><i class="slashes" aria-hidden="true"></i>The team</p>
+          <h2 id="team-title">From school<br>to the grid.</h2>
+        </div>
+        <p class="standfirst">At Beijing Haidian Kaiwen Academy, middle and high school students work together to design, build and race radio-controlled cars.</p>
+      </div>
+      <div class="editorial-pair">
+      <figure class="portrait">
+        <div class="negative"><img fetchpriority="low" class="js" data-file="assets/editorial/pitlane.jpg" width="1440" height="1264" alt="The concept body seen from above, with the Mercury windscreen graphic and two removable body clips."><noscript><img fetchpriority="low" loading="lazy" src="assets/editorial/pitlane.jpg" width="1440" height="1264" alt="The concept body seen from above, with the Mercury windscreen graphic and two removable body clips."></noscript></div>
+        <figcaption>Ignition <span>/</span> An original design study for NEXT</figcaption>
+      </figure>
+        <div class="team-notes">
+        <p>We first entered the National STEM League (NSL) as Ad Astra. We formed Mercury Racing on <time datetime="2024-09-01">1&nbsp;September&nbsp;2024</time> to carry on the work of our 2023 team.</p>
+        <p>Our engineers build and inspect the car. Our drivers test it and report how it handles. We also design our team identity, write a business plan and present our work.</p>
+          <a class="line-link" href="#engineering">Our 15-metre setup<svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="engineering" class="engineering" aria-labelledby="eng-title">
+    <div class="approach">
+      <div class="frame">
+        <div class="editorial-opening">
+          <div>
+            <p class="eyebrow"><i class="slashes" aria-hidden="true"></i>Engineering</p>
+            <h2 id="eng-title">Fifteen metres.<br>One straight.</h2>
+          </div>
+          <div class="brief">
+            <p>We tuned the steering, set negative camber and adjusted toe. For the 15-metre drag race, we used different spring settings front and rear. Shock oil and rebound matched at both ends.</p>
+            <a class="line-link" href="#workbench">Open the workbench<svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+        </div>
+      <div class="strip" aria-hidden="true">
+        <div class="strip-label"><span>Start</span><span>15 m</span></div>
+        <div class="laneway">
+          <div class="lane-dashes"></div>
+          <div class="carriage">
+            <svg viewBox="0 0 134 56" aria-hidden="true">
+              <path d="M10 3Q24 0 31 2l21 3 28-1 17-3 19 1 12 5q5 3 5 21t-5 21l-12 5-19 1-17-3-28-1-21 3Q20 56 10 53L5 43V13Z"/>
+              <path d="M3 0v56M7 4v48M9 11h10m-10 34h10M88 8l15 2 8 7v22l-8 7-15 2M117 7l6 9m-6 33 6-9"/>
+              <path d="M29 10l19 5q15 2 24-1l12-6M29 46l19-5q15-2 24 1l12 6"/>
+              <path d="M72 14q9 14 0 28l16 4q11-18 0-36zM27 12q5 14 0 32l15-4q3-12 0-24Z" fill="currentColor" fill-opacity=".34"/>
+            </svg>
+          </div>
+          <div class="finish"></div>
+        </div>
+      </div>
+      </div>
+    </div>
+    <section id="workbench" class="lab" aria-labelledby="lab-title">
+      <div class="bench" id="bench">
+        <div class="lab-still">
+          <img class="js" width="1440" height="1080" id="lab-img" alt="" hidden>
+          <noscript><img fetchpriority="low" loading="lazy" width="1440" height="1080" src="assets/studio/lift-1.webp" alt="The concept shell suspended above the chassis and four dish wheels."></noscript>
+        </div>
+        <div class="bench-shade" aria-hidden="true"></div>
+        <span id="bench-help" class="sr" hidden>Drag or press the arrow keys to look around the assembly. Home resets the angle. Choose a stage or slide to lift the shell. Select Inspect parts for a closer look.</span>
+        <div class="bench-copy">
+          <div class="bench-bar">
+            <p class="eyebrow"><i class="slashes" aria-hidden="true"></i>Concept workbench</p>
+            <button class="js" type="button" id="inspect" aria-expanded="false" aria-controls="parts-panel">
+              <svg class="icon magnifier" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6M7.3 10h5.4M10 7.3v5.4"/></svg>
+              <svg class="icon left" aria-hidden="true"><use href="#arrow"/></svg>
+              <span>Inspect parts</span>
+            </button>
+          </div>
+          <h3 id="lab-title"><span>Under the shell.</span></h3>
+          <p class="lab-desc" id="lab-desc">Four posts locate the removable body. With the clips out, the shell lifts clear of the wheels.</p>
+          <div class="js panel" id="stage-panel">
+            <div class="lift-views" role="group" aria-label="Choose an assembly stage">
+              <button data-step="0" aria-pressed="false">Body on</button>
+              <button data-step="1" aria-pressed="true">Lifted</button>
+              <button data-step="2" aria-pressed="false">Chassis</button>
+            </div>
+            <input id="lift" type="range" min="0" max="100" value="50" step="1" aria-label="Remove the concept shell" aria-describedby="lab-desc" hidden>
+          </div>
+          <div class="js panel" id="parts-panel" hidden>
+            <div class="lift-views" role="group" aria-label="Inspect a component">
+              <button data-part="0" aria-pressed="false">Shocks</button>
+              <button data-part="1" aria-pressed="false">Motor</button>
+              <button data-part="2" aria-pressed="false">Tools</button>
+            </div>
+            <div class="part-zoom" hidden>
+              <button type="button" id="zoom-out" aria-label="Zoom out"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+              <input id="magnify" type="range" min="100" max="170" value="100" step="1" aria-label="Part magnification">
+              <button type="button" id="zoom-in" aria-label="Zoom in"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+            </div>
+          </div>
+          <div class="lab-hint"><span id="lab-mode" class="js" role="status">Still views</span><button class="js" id="lab-retry" hidden>Try 3D</button><a href="#testing">Test notes <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        </div>
+      </div>
+    </section>
+    <div class="paper field-notes">
+      <div class="frame trial" id="testing">
+        <div class="work">
+          <p class="eyebrow"><i class="slashes" aria-hidden="true"></i>Test notes</p>
+          <h3>Six steps to refine the car</h3>
+          <p>We identified a heavy chassis, poor aerodynamics and slow acceleration. We timed the car over 15 metres and examined the motor and electronic speed controller.</p>
+          <p>We fitted a lighter plastic chassis, a brushed motor and a new controller. Our 15-metre test time fell from <strong>2.8&nbsp;s&nbsp;to&nbsp;2.16&nbsp;s</strong>, a gain of 0.64&nbsp;s.</p>
+          <p>For quicker acceleration, we proposed a lower ride height and softer tyres.</p>
+          <details open>
+            <summary>Front and rear shock settings</summary>
+            <table>
+              <caption class="sr">Shock settings from the team’s 15-metre drag project</caption>
+              <thead><tr><th scope="col">Setting</th><th scope="col">Front</th><th scope="col">Rear</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Spring</th><td>2.5</td><td>2.6</td></tr>
+                <tr><th scope="row">Oil</th><td>350 cSt</td><td>350 cSt</td></tr>
+                <tr><th scope="row">Rebound</th><td>0%</td><td>0%</td></tr>
+              </tbody>
+            </table>
+          </details>
+          <a class="line-link" href="#gallery" id="see-sheets">See the engineering sheets<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <figure>
+          <div class="negative"><img fetchpriority="low" class="js" data-file="assets/editorial/spring.jpg" width="1440" height="1089" alt="Concept rendering of the front shock absorber, with its lower eye pinned between two lugs on the suspension arm."><noscript><img fetchpriority="low" loading="lazy" src="assets/editorial/spring.jpg" width="1440" height="1089" alt="Concept rendering of the front shock absorber, with its lower eye pinned between two lugs on the suspension arm."></noscript></div>
+          <figcaption>Front suspension <span>/</span> Concept detail</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+  <section id="seasons" aria-labelledby="season-title">
+    <div class="showroom">
+      <div class="frame colour-layout">
+        <div class="selector">
+          <p class="eyebrow"><i class="slashes" aria-hidden="true"></i>Seasons</p>
+          <h2 id="season-title">In our colours.</h2>
+          <p>Explore our 2025 and 2026 colours on the same concept car, then see the silver and orange-red design for NEXT.</p>
+      <noscript>
+        <div class="season-index" aria-label="Concept colour studies">
+          <a href="assets/studio/study-2025.webp">2025 · Junior · Green &amp; gold</a>
+          <a href="assets/studio/study-2026.webp">2026 · Senior · Blue &amp; white</a>
+          <a href="assets/studio/study-next.webp">NEXT · Silver &amp; orange-red</a>
+        </div>
+      </noscript>
+      <div class="paints" role="group" aria-label="Season colour studies">
+        <button data-year="2025" aria-pressed="true"><span>2025</span><span class="bands"></span><small>NSL China · Junior</small></button>
+        <button data-year="2026" aria-pressed="false"><span>2026</span><span class="bands"></span><small>NSL China · Senior</small></button>
+        <button data-year="next" aria-pressed="false"><span>NEXT</span><span class="bands"></span><small>New season</small></button>
+      </div>
+        </div>
+      <figure class="studio" data-year="2025">
+        <div class="swatch">
+          <span id="study-state" class="js" role="status" hidden></span>
+          <noscript><img fetchpriority="low" loading="lazy" width="1680" height="833" src="assets/studio/study-2025.webp" alt="Rear three-quarter view of the RC concept in green and gold."></noscript>
+          <span id="study-help" class="sr" hidden>Drag or use the arrow keys to orbit the colour study. Press Home to return to this season’s starting angle.</span>
+          <span id="paint-help" class="js" hidden><svg class="icon" aria-hidden="true"><use href="#orbit"/></svg><span>Drag or use arrow keys</span></span>
+        </div>
+        <figcaption aria-live="polite"><strong id="paint-name">Green &amp; gold</strong><span id="paint-story">We entered the Junior division at NSL China 2025.</span></figcaption>
+      </figure>
+      </div>
+    </div>
+    <div class="paper record-sheet">
+      <div class="frame">
+      <div class="results">
+        <div class="results-title"><h3>2026 results</h3><p>Two events, two team divisions.</p></div>
+        <div class="entries">
+          <details open>
+            <summary><span>NSL 2026 China Invitational<small>High School Master Grade Teams</small></span></summary>
+            <div class="record">
+              <h4>Business Design</h4>
+              <dl>
+                <div><dt>8-minute business presentation</dt><dd>1st</dd></div>
+                <div><dt>Team identity</dt><dd>2nd</dd></div>
+                <div><dt>Car body design</dt><dd>2nd</dd></div>
+              </dl>
+              <h4>Racing Engineering</h4>
+              <dl>
+                <div><dt>Road course · Best lap</dt><dd>1st</dd></div>
+                <div><dt>Road course · Most laps</dt><dd>1st</dd></div>
+                <div><dt>Oval superspeedway race</dt><dd>1st</dd></div>
+                <div><dt>Drag racing</dt><dd>1st</dd></div>
+              </dl>
+            </div>
+          </details>
+          <details open>
+            <summary><span>NSL 2026 Point Race<small>High School Pioneer Teams</small></span></summary>
+            <div class="record">
+              <h4>Online Point Race</h4>
+              <dl>
+                <div><dt>Team poster</dt><dd>Top 3</dd></div>
+                <div><dt>Team vlog</dt><dd>Top 4</dd></div>
+                <div><dt>Team project plan</dt><dd>Top 1</dd></div>
+                <div><dt>Business plan</dt><dd>Top 2</dd></div>
+              </dl>
+            </div>
+          </details>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+  <section id="gallery" class="paper gallery" aria-labelledby="gallery-title">
+    <div class="frame">
+      <div class="spread">
+        <div><p class="eyebrow"><i class="slashes" aria-hidden="true"></i>Gallery</p><h2 id="gallery-title">Closer look.</h2></div>
+        <div class="filters js" role="group" aria-label="Filter gallery">
+          <button aria-pressed="true" data-filter="All">All</button>
+          <!--local-filter-->
+          <button aria-pressed="false" data-filter="Engineering">Engineering</button>
+          <button aria-pressed="false" data-filter="Identity">Identity</button>
+          <button aria-pressed="false" data-filter="Concept">Concept</button>
+        </div>
+      </div>
+      <p class="sr" role="status" id="count"></p>
+      <div class="tiles">
+        <a class="tile" data-kind="Concept" href="assets/editorial/corner.jpg" aria-label="View dish wheel, concept rendering">
+          <div><img fetchpriority="low" decoding="async" class="js" data-file="assets/editorial/corner.jpg" alt="A recessed white dish wheel, slick tyre and central axle nut on the concept."><noscript><img fetchpriority="low" loading="lazy" decoding="async" src="assets/editorial/corner.jpg" alt="A recessed white dish wheel, slick tyre and central axle nut on the concept."></noscript></div>
+          <span>Dish wheel<small>Concept render</small></span>
+        </a>
+        <a class="tile" data-kind="Engineering" href="assets/diagrams/launch.svg" aria-label="View the 15-metre straight, engineering notes">
+          <div><img fetchpriority="low" decoding="async" class="js" data-file="assets/diagrams/launch.svg" alt="A diagram of the 15-metre drag course from launch to finish."><noscript><img fetchpriority="low" loading="lazy" decoding="async" src="assets/diagrams/launch.svg" alt="A diagram of the 15-metre drag course from launch to finish."></noscript></div>
+          <span>The 15-metre straight<small>Engineering notes</small></span>
+        </a>
+        <a class="tile" data-kind="Identity" href="assets/diagrams/identity.svg" aria-label="View winged M study, identity study">
+          <div><img fetchpriority="low" decoding="async" class="js" data-file="assets/diagrams/identity.svg" alt="An original winged M design study in the 2025 team colours of green and gold."><noscript><img fetchpriority="low" loading="lazy" decoding="async" src="assets/diagrams/identity.svg" alt="An original winged M design study in the 2025 team colours of green and gold."></noscript></div>
+          <span>Winged M study<small>Identity study</small></span>
+        </a>
+        <!--local-photos-->
+        <a class="tile" data-kind="Concept" href="assets/editorial/wing.jpg" aria-label="View rear wing, concept rendering">
+          <div><img fetchpriority="low" decoding="async" class="js" data-file="assets/editorial/wing.jpg" alt="The bowed rear wing, orange endplate and mounting hardware of the concept."><noscript><img fetchpriority="low" loading="lazy" decoding="async" src="assets/editorial/wing.jpg" alt="The bowed rear wing, orange endplate and mounting hardware of the concept."></noscript></div>
+          <span>Rear wing<small>Concept render</small></span>
+        </a>
+        <a class="tile" data-kind="Engineering" href="assets/diagrams/shock.svg" aria-label="View shock settings, engineering notes">
+          <div><img fetchpriority="low" decoding="async" class="js" data-file="assets/diagrams/shock.svg" alt="Diagram of the team’s shock settings with front and rear spring entries of 2.5 and 2.6 and 350 cSt oil at both ends."><noscript><img fetchpriority="low" loading="lazy" decoding="async" src="assets/diagrams/shock.svg" alt="Diagram of the team’s shock settings with front and rear spring entries of 2.5 and 2.6 and 350 cSt oil at both ends."></noscript></div>
+          <span>Shock settings<small>Engineering notes</small></span>
+        </a>
+        <a class="tile" data-kind="Concept" href="assets/editorial/bay.jpg" aria-label="View under the shell, concept rendering">
+          <div><img fetchpriority="low" decoding="async" class="js" data-file="assets/editorial/bay.jpg" alt="The concept with its shell lifted off to reveal the layout of the motor, battery and suspension."><noscript><img fetchpriority="low" loading="lazy" decoding="async" src="assets/editorial/bay.jpg" alt="The concept with its shell lifted off to reveal the layout of the motor, battery and suspension."></noscript></div>
+          <span>Under the shell<small>Concept render</small></span>
+        </a>
+        <a class="tile" data-kind="Engineering" href="assets/diagrams/process.svg" aria-label="View six steps in testing, engineering notes">
+          <div><img fetchpriority="low" decoding="async" class="js" data-file="assets/diagrams/process.svg" alt="Define the problem, gather data, analyse the data, choose and implement changes, monitor results, then adjust and sustain improvements."><noscript><img fetchpriority="low" loading="lazy" decoding="async" src="assets/diagrams/process.svg" alt="Define the problem, gather data, analyse the data, choose and implement changes, monitor results, then adjust and sustain improvements."></noscript></div>
+          <span>Six steps in testing<small>Engineering notes</small></span>
+        </a>
+        <a class="tile" data-kind="Concept" href="assets/editorial/post.jpg" aria-label="View body clip, concept rendering">
+          <div><img fetchpriority="low" decoding="async" class="js" data-file="assets/editorial/post.jpg" alt="A metal retaining clip through the front mounting post on the silver concept shell."><noscript><img fetchpriority="low" loading="lazy" decoding="async" src="assets/editorial/post.jpg" alt="A metal retaining clip through the front mounting post on the silver concept shell."></noscript></div>
+          <span>Body clip<small>Concept render</small></span>
+        </a>
+        <a class="tile" data-kind="Concept" href="assets/editorial/exit.jpg" aria-label="View the rear of the concept RC car">
+          <div><img fetchpriority="low" decoding="async" class="js" data-file="assets/editorial/exit.jpg" alt="The silver concept shell from behind, under the Mercury wing."><noscript><img fetchpriority="low" loading="lazy" src="assets/editorial/exit.jpg" alt="The silver concept shell from behind, under the Mercury wing."></noscript></div>
+          <span>Tail lights<small>Concept render</small></span>
+        </a>
+      </div>
+    </div>
+    <dialog id="lightbox" aria-label="Gallery viewer" aria-describedby="caption">
+      <div class="viewer-bar">
+        <span id="counter"></span>
+        <button class="round" id="close" aria-label="Close viewer" autofocus><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
+      </div>
+      <div class="image-view"><img id="large" alt=""><span id="image-status" role="status" hidden></span></div>
+      <div class="viewer-bar">
+        <p id="caption" aria-live="polite"></p>
+        <div class="direction">
+          <button id="prev" class="round" aria-label="Previous image"><svg class="icon left" aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button id="next" class="round" aria-label="Next image"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </dialog>
+  </section>
+  <section class="film" id="film" aria-labelledby="film-title">
+    <figure class="premiere frame">
+      <div class="film-titles">
+        <p class="eyebrow"><i class="slashes" aria-hidden="true"></i>AI-generated concept</p>
+        <h2 id="film-title">After the <span>apex<span class="stop-mark">.</span></span></h2>
+      </div>
+      <div class="film-frame">
+        <span class="full-label" aria-hidden="true">AI-generated concept</span>
+        <div class="screen" data-state="cover">
+          <img class="js" alt="A silver GT turns into the evening light. AI-generated still." width="1280" height="720" data-file="assets/film/sunset.jpg" fetchpriority="low">
+          <video id="film-player" class="js" preload="none" playsinline muted loop tabindex="-1" disablepictureinpicture aria-label="After the apex, silent AI concept film" aria-describedby="film-note film-description" width="1280" height="720"></video>
+          <noscript><video src="assets/film/sunset.mp4" poster="assets/film/sunset.jpg" width="1280" height="720" preload="none" controls playsinline muted aria-label="After the apex, silent AI concept film" aria-describedby="film-note film-description"></video></noscript>
+        </div>
+        <div class="film-transport js" role="group" aria-label="Film controls">
+          <button class="play-film" id="play-film" type="button" aria-controls="film-player" aria-describedby="film-note"><svg class="icon go" aria-hidden="true"><use href="#play"/></svg><svg class="icon stop" aria-hidden="true"><use href="#pause"/></svg><span>Play film</span></button>
+          <input type="range" id="seek" aria-label="Seek film" aria-controls="film-player" disabled min="0" max="6.25" step="0.05" value="0" aria-valuetext="0 seconds of 6.25 seconds">
+          <span class="timecode" aria-hidden="true"><span id="clock">0:00</span> / 0:06</span>
+          <button class="big-film" id="big-film" hidden type="button" aria-label="Full screen" aria-controls="film-player"><svg class="icon grow" aria-hidden="true"><use href="#expand"/></svg><svg class="icon shrink" aria-hidden="true"><use href="#collapse"/></svg></button>
+        </div>
+        <span class="film-status js" id="film-status" role="status" aria-atomic="true"></span>
+      </div>
+      <figcaption class="slate">
+        <p id="film-note">A fictional full-size GT wears our NEXT colours. This film shows a different car from our interactive RC model and contains no team footage.</p>
+        <p class="technical"><span>6.25 s</span><span>Silent</span></p>
+        <div class="film-links">
+          <details class="film-description">
+            <summary>Visual description</summary>
+            <p id="film-description">A silver car with orange trim sweeps through a bend at sunset. The camera follows the rear wing from left to right. Brief flames flicker from the exhaust.</p>
+          </details>
+          <a id="film-direct" href="assets/film/sunset.mp4">Open MP4<svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </figcaption>
+    </figure>
+  </section>
+</main>
+<footer>
+  <div class="frame foot-grid">
+    <div class="sign-off"><svg aria-hidden="true"><use href="#wing"/></svg><span>Mercury Racing</span></div>
+    <div class="location">
+      <p>Racing Beyond the Limits</p>
+      <span>Beijing Haidian Kaiwen Academy</span>
+      <span>The Hong Kong University of Science and Technology</span>
+    </div>
+    <a class="line-link" href="#garage"><span class="return-text">Back to the garage</span><span class="return-arrow" aria-hidden="true"><svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></span></a>
+    <p class="site-credit">Website Developed by <span>Yuyin Liu</span></p>
+  </div>
+</footer>
+</body>
+</html>

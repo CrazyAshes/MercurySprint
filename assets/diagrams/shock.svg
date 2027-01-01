@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 790" font-family="Helvetica Neue,Arial,sans-serif" fill="#16181d">
+<title>Shock settings for the team’s 15-metre drag project</title>
+<rect width="1080" height="790" fill="#f7f7f4"/>
+<text x="69" y="85" font-size="28" font-weight="700" letter-spacing="4">MERCURY RACING</text>
+<text x="1011" y="85" font-size="28" text-anchor="end">Drag project   /   02</text>
+<path d="M69 118H1011" stroke="#16181d" stroke-width="3"/>
+<g transform="translate(184 399) rotate(13)" fill="none" stroke="#16181d" stroke-width="8">
+  <path d="M-18-158v-23a25 25 0 1 1 36 0v23M-18 157v30a25 25 0 1 0 36 0v-30"/>
+  <path d="M-40-142H40V36H-40ZM-9 36H9v100H-9z"/>
+  <path d="M-62-163H62v30H-62ZM-62 139H62v24H-62z" fill="#16181d"/>
+  <g stroke="#f44d19" stroke-width="13" stroke-linecap="round">
+  <path d="M-66-92 66-119M-66-47 66-74M-66-2 66-29M-66 43 66 16M-66 88 66 61M-66 130 66 103"/>
+  </g>
+</g>
+<text x="363" y="234" font-size="67" letter-spacing="-3" font-weight="600">Shock settings</text>
+<path d="M368 342h643M368 435h643M368 528h643M368 621h643" stroke="#a6acb0" stroke-width="2"/>
+<g font-size="36">
+<g fill="#50555b"><text x="367" y="403">Spring</text><text x="367" y="496">Oil</text><text x="367" y="589">Rebound</text></g>
+<g text-anchor="end">
+<text x="774" y="317" font-weight="600">Front</text><text x="1008" y="317" font-weight="600">Rear</text>
+<text x="774" y="403">2.5</text><text x="1008" y="403">2.6</text>
+<text x="774" y="496">350 cSt</text><text x="1008" y="496">350 cSt</text>
+<text x="774" y="589">0%</text><text x="1008" y="589">0%</text>
+</g></g>
+<text x="69" y="725" font-size="31">Setup notes for the 15-metre straight</text>
+</svg>

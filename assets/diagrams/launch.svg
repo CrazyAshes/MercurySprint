@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 790" font-family="Helvetica Neue,Arial,sans-serif">
+<title>The 15-metre drag project</title>
+<defs>
+  <pattern id="rule" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M0 60V0H60" stroke="#d9dce0" stroke-width="1" fill="none"/></pattern>
+  <pattern id="check" width="26" height="26" patternUnits="userSpaceOnUse"><path fill="#15181b" d="M0 0h13v13H0zM13 13h13v13H13z"/></pattern>
+</defs>
+<path fill="#f7f7f4" d="M0 0h1080v790H0z"/><path fill="url(#rule)" d="M0 0h1080v790H0z"/>
+<g fill="#101216">
+<text x="69" y="85" font-size="28" font-weight="700" letter-spacing="4">MERCURY RACING</text>
+<text x="1011" y="85" font-size="28" text-anchor="end">Drag project   /   01</text>
+<path d="M69 118H1011" stroke="currentColor" stroke-width="3"/>
+<text x="53" y="369" font-size="264" font-weight="700" letter-spacing="-20">15<tspan dx="35" font-size="176" letter-spacing="-10">m</tspan></text>
+<path fill="#fa4715" d="M674 234h224l-67-65h48l111 94-111 96h-48l67-66H674zM638 234h18v59h-18z"/>
+<path d="M72 443H1010M72 587H1010" stroke="#15171a" stroke-width="5" fill="none"/>
+<path d="M80 515H989" stroke="#8a9096" stroke-dasharray="32 19" stroke-width="4" fill="none"/>
+<path fill="url(#check)" d="M948 444h52v141h-52z"/>
+<path d="M93 459h6v111h-6z" fill="#f44d19"/>
+<g font-size="32" font-weight="600"><text x="69" y="638">Launch</text><text x="1011" y="638" text-anchor="end">Finish</text></g>
+<text x="69" y="723" font-size="33">A straight run from the start line to the finish.</text>
+</g>
+</svg>
